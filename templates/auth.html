@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Log in' if mode == 'login' else 'Sign up' }} - {{ site }}{% endblock %}
+{% block content %}
+<section class="auth-wrap">
+  <div class="auth-card">
+    <h1>{{ 'Welcome back' if mode == 'login' else 'Create your account' }}</h1>
+    <p>{{ 'Log in to manage your files and workflows.' if mode == 'login' else 'Join FastPDF and unlock every tool.' }}</p>
+    <form id="authForm" data-mode="{{ mode }}">
+      {% if mode == 'register' %}<label>Name<input name="name" type="text" autocomplete="name" required></label>{% endif %}
+      <label>Email<input name="email" type="email" autocomplete="email" required></label>
+      <label>Password<input name="password" type="password" autocomplete="{{ 'current-password' if mode == 'login' else 'new-password' }}" minlength="6" required></label>
+      <div class="alert" id="authAlert" hidden></div>
+      <button class="btn btn--process" type="submit">{{ 'Log in' if mode == 'login' else 'Sign up' }}</button>
+    </form>
+    <p class="auth-switch">{% if mode == 'login' %}New here? <a href="/register">Create an account</a>{% else %}Already have an account? <a href="/login">Log in</a>{% endif %}</p>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}<script src="/static/js/auth.js" defer></script>{% endblock %}

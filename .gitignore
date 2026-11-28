@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# Runtime data and generated files
+data/
+output/
+fastpdf-data/
+fastpdf-output/
+tmp/
+.env
+.env.*
+
+# Vercel
+.vercel/
+
+# Editors / OS
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

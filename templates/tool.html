@@ -1,0 +1,183 @@
+{% extends "base.html" %}
+{% from "icons.html" import icon with context %}
+{% block title %}{{ guide.h1 }} | {{ site }}{% endblock %}
+{% block description %}{{ guide.meta_description }}{% endblock %}
+{% block canonical %}/{{ tool.slug }}{% endblock %}
+{% block bodyclass %}toolpage{% endblock %}
+
+{% block content %}
+<div class="tool__workarea" id="workarea" data-slug="{{ tool.slug }}" data-icon="{{ tool.icon }}"
+     data-action="{{ guide.action }}" data-multiple="{{ 'true' if tool.multiple else 'false' }}">
+  <nav class="tool__breadcrumb" aria-label="Breadcrumb">
+    <a href="/">All PDF tools</a><span>/</span><span>{{ tool.name }}</span>
+  </nav>
+
+  <header class="tool__hero">
+    <div class="tool__hero__text">
+      <h1>{{ guide.h1 }}</h1>
+      <h2>{{ tool.description }}</h2>
+    </div>
+    <div class="pdf3d" id="pdf3d" tabindex="0" role="group" data-icon="{{ tool.icon }}"
+         aria-label="Interactive 3D PDF preview. Drag to rotate, or use the arrow keys.">
+      <div class="pdf3d__scene">
+        <div class="pdf3d__stack">
+          <div class="pdf3d__page pdf3d__page--back" aria-hidden="true"></div>
+          <div class="pdf3d__page pdf3d__page--mid" aria-hidden="true"></div>
+          <div class="pdf3d__page pdf3d__page--front" aria-hidden="true">
+            <span class="pdf3d__brand">FastPDF</span>
+            <span class="pdf3d__icon">{{ icon(tool.icon) }}</span>
+            <span class="pdf3d__line pdf3d__line--wide"></span>
+            <span class="pdf3d__line"></span>
+            <span class="pdf3d__line pdf3d__line--short"></span>
+            <span class="pdf3d__line"></span>
+            <span class="pdf3d__footer">PDF · {{ guide.action }}</span>
+          </div>
+        </div>
+      </div>
+      <button class="pdf3d__reset" type="button" aria-label="Reset 3D preview" title="Reset view">↺</button>
+      <span class="pdf3d__hint" aria-hidden="true">Drag to rotate</span>
+    </div>
+  </header>
+
+  <div class="tool__body">
+    <div class="tool__main">
+      <section class="upload-card" id="dropZone" aria-label="Add files">
+        <div class="upload-card__sources" role="tablist" aria-label="File source">
+          <button class="source-tab active" type="button" data-source="device" role="tab" aria-selected="true">
+            {{ icon('desktop') }} From device
+          </button>
+          <button class="source-tab" type="button" data-source="url" role="tab" aria-selected="false">
+            {{ icon('globe') }} Web link
+          </button>
+          <button class="source-tab" type="button" data-source="cloud" role="tab" aria-selected="false">
+            {{ icon('business') }} Cloud
+          </button>
+        </div>
+
+        <div class="upload-panel" data-panel="device">
+          <input type="file" id="fileInput" accept="{{ tool.accept }}" {% if tool.multiple %}multiple{% endif %} hidden>
+          <label class="btn btn--upload" for="fileInput">
+            {{ icon('upload') }}
+            <span>Select {{ guide.input_noun }}</span>
+          </label>
+          <p class="upload-panel__hint">or drop {{ guide.input_noun }} here</p>
+        </div>
+
+        <div class="upload-panel" data-panel="url" hidden>
+          <label class="upload-panel__label" for="urlInput">Paste a file or webpage URL</label>
+          <div class="url-entry">
+            <input id="urlInput" type="url" placeholder="https://example.com/document.pdf">
+            <button class="btn btn--outline" id="urlAddBtn" type="button">Add link</button>
+          </div>
+          <p class="upload-panel__hint" id="urlStatus">We’ll download and process the linked file when you press {{ guide.action }}.</p>
+        </div>
+
+        <p class="upload-card__meta">Maximum file size 100 MB · Files are processed on this server and deleted when you clear the page</p>
+      </section>
+
+      <div class="file-list" id="fileList" hidden></div>
+      <button class="btn btn--outline btn--add" id="addMoreBtn" type="button" hidden>
+        {{ icon('upload') }} Add more {{ guide.input_noun }}
+      </button>
+
+      {% if tool.options %}
+      <details class="options-panel" id="optionsPanel" open>
+        <summary><span>Options</span><small>Optional</small></summary>
+        <div class="options-grid">
+          {% for opt in tool.options %}
+          <div class="option option--{{ opt.type }}" data-option="{{ opt.id }}">
+            <label for="opt-{{ opt.id }}">{{ opt.label }}</label>
+            {% if opt.type == 'select' %}
+              <select id="opt-{{ opt.id }}">
+                {% for value in opt['values'] %}<option value="{{ value }}" {% if value == opt.default %}selected{% endif %}>{{ value }}</option>{% endfor %}
+              </select>
+            {% elif opt.type == 'range' %}
+              <div class="range-row"><input id="opt-{{ opt.id }}" type="range" min="{{ opt.min }}" max="{{ opt.max }}" value="{{ opt.default }}"><output>{{ opt.default }}</output></div>
+            {% elif opt.type == 'textarea' %}
+              <textarea id="opt-{{ opt.id }}" rows="3" placeholder="{{ opt.placeholder|default('') }}">{{ opt.default }}</textarea>
+            {% elif opt.type == 'checkbox' %}
+              <input id="opt-{{ opt.id }}" type="checkbox" {% if opt.default %}checked{% endif %}>
+            {% else %}
+              <input id="opt-{{ opt.id }}" type="{{ opt.type }}" value="{{ opt.default }}" placeholder="{{ opt.placeholder|default('') }}">
+            {% endif %}
+          </div>
+          {% endfor %}
+        </div>
+      </details>
+      {% endif %}
+
+      <div class="action-row">
+        <button class="btn btn--process" id="processBtn" type="button" disabled>
+          <span class="btn__label">{{ guide.action }}</span>
+          <span class="spinner" hidden></span>
+        </button>
+        <button class="link-button" id="clearBtn" type="button" hidden>Clear all</button>
+      </div>
+      <div class="progress" id="progress" hidden><div class="progress__bar" id="progressBar"></div></div>
+      <div class="alert" id="alert" role="alert" hidden></div>
+
+      <div class="results" id="results" hidden>
+        <div class="results__head"><h3>Your files are ready</h3><span id="resultSummary"></span></div>
+        <div class="results__list" id="resultList"></div>
+        <button class="btn btn--outline" id="downloadAllBtn" type="button" hidden>Download all</button>
+      </div>
+    </div>
+
+    <aside class="tool__sidebar">
+      <div class="sidebar-card sidebar-card--premium">
+        <span class="sidebar-card__eyebrow">Premium</span>
+        <h3>Do more with every document</h3>
+        <ul class="checklist">
+          <li>Unlimited tool access and larger files</li>
+          <li>Batch processing and custom workflows</li>
+          <li>Priority processing and offline desktop tools</li>
+        </ul>
+        <a class="btn btn--premium" href="/user/premium">Get Premium</a>
+      </div>
+
+      {% if tool.external or tool.ai or tool.premium %}
+      <div class="sidebar-card sidebar-card--note">
+        <h3>{{ 'AI powered' if tool.ai else ('Advanced processing' if tool.external else 'Premium tool') }}</h3>
+        {% if tool.external %}
+        <p>This tool uses {{ tool.external }} when available. All options stay active; install the dependency on the server to enable the conversion.</p>
+        {% elif tool.ai %}
+        <p>Summaries use a built-in extractive engine by default. Set <code>HF_TOKEN</code> to enable free neural AI models.</p>
+        {% else %}
+        <p>This feature is included in FastPDF Premium. The interface is ready to use once premium access is connected.</p>
+        {% endif %}
+      </div>
+      {% endif %}
+
+      <div class="sidebar-card">
+        <h3>Popular tools</h3>
+        {% for t in tools if t.slug != tool.slug %}
+          {% if loop.index <= 6 %}
+          <a class="sidebar-link" data-icon="{{ t.icon }}" href="/{{ t.slug }}">{{ icon(t.icon) }}{{ t.name }}</a>
+          {% endif %}
+        {% endfor %}
+      </div>
+    </aside>
+  </div>
+</div>
+
+<section class="how-section">
+  <div class="section-head">
+    <h2>How to {{ guide.action|lower }} online</h2>
+    <p>Fast, private and works right in your browser.</p>
+  </div>
+  <ol class="steps">
+    {% for number, step in guide.steps %}
+    <li><span>{{ loop.index }}</span><div><h3>{{ step[0] }}</h3><p>{{ step[1] }}</p></div></li>
+    {% endfor %}
+  </ol>
+</section>
+
+<section class="faq-section">
+  <div class="section-head"><h2>Frequently asked questions</h2></div>
+  <div class="faq-list">
+    {% for question, answer in guide.faqs %}
+    <details><summary>{{ question }}</summary><p>{{ answer }}</p></details>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

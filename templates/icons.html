@@ -1,0 +1,8 @@
+{%- macro icon(name, class='') -%}
+{%- set src = custom_icons.get(name) -%}
+{%- if src -%}
+<img src="{{ src }}" alt="" class="icon-img {{ class }}" aria-hidden="true">
+{%- else -%}
+<svg class="{{ class }}" aria-hidden="true"><use href="/static/icons.svg#i-{{ name }}"></use></svg>
+{%- endif -%}
+{%- endmacro -%}

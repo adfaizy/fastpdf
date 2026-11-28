@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% from "icons.html" import icon with context %}
+{% block title %}{{ title }} - {{ site }}{% endblock %}
+{% block content %}
+<section class="info-hero">
+  <h1>{{ title }}</h1>
+  <p>{{ subtitle }}</p>
+</section>
+<section class="info-body">
+  {% if page == 'pricing' %}
+  <div class="pricing-grid">
+    <div class="plan"><h3>Free</h3><div class="plan__price">$0<small>/forever</small></div>
+      <ul class="checklist"><li>All core PDF tools</li><li>100 MB per file</li><li>Process 2 files at a time</li><li>Secure browser processing</li></ul>
+      <a class="btn btn--outline" href="/">Get started</a></div>
+    <div class="plan plan--featured"><span class="plan__badge">Most popular</span><h3>Premium</h3><div class="plan__price">$7<small>/month</small></div>
+      <ul class="checklist"><li>Everything in Free</li><li>Unlimited file size</li><li>Advanced OCR and e-sign</li><li>Custom workflows</li></ul>
+      <a class="btn btn--premium" href="/register">Go Premium</a></div>
+    <div class="plan"><h3>Teams</h3><div class="plan__price">$45<small>/month</small></div>
+      <ul class="checklist"><li>Everything in Premium</li><li>Up to 10 team members</li><li>Shared workflows</li><li>Priority support</li></ul>
+      <a class="btn btn--outline" href="/contact">Contact sales</a></div>
+  </div>
+  {% elif page == 'faq' %}
+  <div class="faq-list">
+    {% for q, a in [('Is FastPDF really free?','Yes. All core tools are free to use. Premium unlocks advanced features and larger files.'),('Are my files stored on your servers?','Files are processed per request and kept in a temporary output folder for download, then removed on cleanup.'),('Which browsers are supported?','Any modern browser: Chrome, Edge, Firefox and Safari.'),('Can I use FastPDF offline?','The web app needs an internet connection. The desktop build works offline.'),('How do I enable AI tools?','Set the HF_TOKEN environment variable to use free Hugging Face inference models.')] %}
+    <details><summary>{{ q }}</summary><p>{{ a }}</p></details>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="info-cards">
+    {% for t in [('shield','Fast and private','Your documents are handled per request, with no account required for basic tools.'),('organize','Everything in one place','Organize, convert, edit, sign and secure PDFs from a single dashboard.'),('mobile','Made for every device','A responsive interface that works on phones, tablets and desktops.'),('edit','Built to grow','Add your own tools through the shared tool catalogue and processing API.')] %}
+    <div class="info-card">{{ icon(t[0]) }}<h3>{{ t[1] }}</h3><p>{{ t[2] }}</p></div>
+    {% endfor %}
+  </div>
+  <div class="info-cta"><h2>Ready to get started?</h2><a class="btn" href="/">Explore all tools</a></div>
+  {% endif %}
+</section>
+{% endblock %}

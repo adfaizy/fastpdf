@@ -1,0 +1,114 @@
+{% from "icons.html" import icon with context %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="{% block description %}{{ site }} - {{ tagline }}{% endblock %}">
+  <link rel="canonical" href="{% block canonical %}{{ request.url }}{% endblock %}">
+  <title>{% block title %}{{ site }} | PDF tools{% endblock %}</title>
+  <link rel="stylesheet" href="/static/css/style.css">
+  <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+</head>
+<body class="{% block bodyclass %}{% endblock %}">
+<svg class="svg-sprite" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><use href="/static/icons.svg#i-logo"></use></svg>
+
+<header class="header">
+  <div class="header__inner">
+    <a class="brand" href="/" aria-label="{{ site }} home">
+      <svg class="brand__mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 29S3 21.2 3 12.2C3 7.7 6.5 4 11 4c2.2 0 4 1 5 2.5C17 5 18.8 4 21 4c4.5 0 8 3.7 8 8.2C29 21.2 16 29 16 29Z"/><path class="brand__fold" d="M16 29V11c0-2.2 1.8-4 4-4h2"/></svg>
+      <span>{{ site }}</span>
+    </a>
+
+    <nav class="nav nav--main" aria-label="Main navigation">
+      <div class="nav__item nav__dropdown">
+        <button class="nav__link" type="button">All PDF tools {{ icon('chevron', 'chev') }}</button>
+        <div class="dropdown dropdown--mega">
+          <div class="dropdown__grid">
+            {% for category in categories if category != 'All' %}
+            <div class="dropdown__col">
+              <a class="dropdown__heading" href="/#{{ category|lower|replace(' ','-') }}">{{ category }}</a>
+              {% for t in tools if t.category == category %}
+              <a class="dropdown__link" data-icon="{{ t.icon }}" href="/{{ t.slug }}">{{ icon(t.icon) }}{{ t.name }}</a>
+              {% endfor %}
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+      <a class="nav__link" href="/merge_pdf">Merge PDF</a>
+      <a class="nav__link" href="/split_pdf">Split PDF</a>
+      <a class="nav__link" href="/compress_pdf">Compress PDF</a>
+      <a class="nav__link" href="/pdf_to_word">Convert PDF</a>
+    </nav>
+
+    <div class="nav nav--actions">
+      <div class="nav__item nav__dropdown nav__dropdown--right">
+        <button class="nav__link nav__link--icon" type="button" aria-label="Language">{{ icon('globe') }}</button>
+        <div class="dropdown dropdown--lang">
+          {% for lang in ['English','Español','Français','Deutsch','Italiano','Português','日本語','中文'] %}
+          <button class="dropdown__link lang-btn" type="button" data-lang="{{ lang }}">{{ lang }}</button>
+          {% endfor %}
+        </div>
+      </div>
+      {% if user %}
+      <div class="nav__item nav__dropdown nav__dropdown--right">
+        <button class="avatar" type="button">{{ user.name[:1]|upper }}</button>
+        <div class="dropdown dropdown--small">
+          <div class="dropdown__user">{{ user.name }}<small>{{ user.email }}</small></div>
+          <a class="dropdown__link" href="/user/workflows">My workflows</a>
+          <a class="dropdown__link" href="/user/premium">Premium</a>
+          <button class="dropdown__link" id="logoutBtn" type="button">Log out</button>
+        </div>
+      </div>
+      {% else %}
+      <a class="link-secondary" href="/login">Login</a>
+      <a class="btn btn--sm" href="/register">Sign up</a>
+      {% endif %}
+      <button class="hamburger" id="hamburger" type="button" aria-label="Open menu">{{ icon('menu') }}</button>
+    </div>
+  </div>
+  <nav class="mobile-nav" id="mobileNav" aria-label="Mobile navigation">
+    {% for category in categories if category != 'All' %}
+      <div class="mobile-nav__group">
+        <div class="mobile-nav__label">{{ category }}</div>
+        {% for t in tools if t.category == category %}<a href="/{{ t.slug }}">{{ t.name }}</a>{% endfor %}
+      </div>
+    {% endfor %}
+    <div class="mobile-nav__group"><a href="/login">Login</a><a href="/register">Sign up</a></div>
+  </nav>
+</header>
+
+<main id="main">{% block content %}{% endblock %}</main>
+
+<footer class="footer">
+  <div class="footer__inner">
+    <div class="footer__intro">
+      <a class="brand brand--footer" href="/"><svg class="brand__mark" viewBox="0 0 32 32"><path d="M16 29S3 21.2 3 12.2C3 7.7 6.5 4 11 4c2.2 0 4 1 5 2.5C17 5 18.8 4 21 4c4.5 0 8 3.7 8 8.2C29 21.2 16 29 16 29Z"/><path class="brand__fold" d="M16 29V11c0-2.2 1.8-4 4-4h2"/></svg><span>{{ site }}</span></a>
+      <p>The PDF software trusted by millions of users. Edit, convert and protect documents right in your browser.</p>
+      <div class="socials">
+        <a href="#" aria-label="Share on X">X</a><a href="#" aria-label="Facebook">f</a><a href="#" aria-label="LinkedIn">in</a><a href="#" aria-label="Instagram">ig</a>
+      </div>
+    </div>
+    <div class="footer__cols">
+      <div><h4>Product</h4><a href="/">Home</a><a href="/features">Features</a><a href="/pricing">Pricing</a><a href="/help">Tools</a><a href="/faq">FAQ</a></div>
+      <div><h4>Resources</h4><a href="/desktop">Desktop app</a><a href="/mobile">Mobile app</a><a href="/business">Business</a><a href="/education">Education</a></div>
+      <div><h4>Solutions</h4><a href="/business">Business</a><a href="/education">Education</a><a href="/security">Security</a><a href="/about">About us</a></div>
+      <div><h4>Legal</h4><a href="/security">Privacy policy</a><a href="/help">Terms &amp; conditions</a><a href="/help">Cookies</a><a href="/contact">Contact</a></div>
+    </div>
+  </div>
+  <div class="footer__bottom">
+    <span>© {{ site }} 2026 ® - Your PDF Editor</span>
+    <span class="footer__language">{{ icon('globe') }} English</span>
+  </div>
+  {% if has_custom_icons %}
+  <div class="footer__credits">Custom icons from <a href="https://www.flaticon.com/" target="_blank" rel="noopener noreferrer">Flaticon</a>, used under the Flaticon Free License with attribution.</div>
+  {% endif %}
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>window.FASTPDF_CUSTOM_ICONS = {{ custom_icons|tojson }};</script>
+<script src="/static/js/app.js" defer></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% from "icons.html" import icon with context %}
+{% block title %}{{ site }} | Online PDF tools for everyone{% endblock %}
+{% block bodyclass %}home{% endblock %}
+
+{% block content %}
+<section class="pattern-bg">
+  <div class="home-title">
+    <h1 class="home-title__title">Every tool you need to work with PDFs in one place</h1>
+    <h2 class="home-title__subtitle">Merge, split, compress, convert, sign and protect PDFs. All free, all in your browser, all in seconds.</h2>
+  </div>
+
+  <section class="tools" aria-label="PDF tools">
+    <div class="tools__filter" id="toolFilter">
+      {% for category in categories %}
+      <button class="tag {% if loop.first %}active{% endif %}" type="button" data-filter="{{ category }}">{{ category }}</button>
+      {% endfor %}
+    </div>
+    <div class="tools__container" id="toolGrid">
+      {% for t in tools %}
+      <a class="tools__item" data-category="{{ t.category }}" data-icon="{{ t.icon }}" href="/{{ t.slug }}" title="{{ t.name }}">
+        <div class="tools__item__icon">{{ icon(t.icon) }}</div>
+        <div class="tools__item__content">
+          <h3>{{ t.name }}</h3>
+          <p>{{ t.description }}</p>
+          {% if t.premium %}<span class="badge badge--soft">Premium</span>{% endif %}
+          {% if t.new %}<span class="badge badge--new">New!</span>{% endif %}
+        </div>
+      </a>
+      {% endfor %}
+    </div>
+    <div class="tools__empty" id="toolsEmpty" hidden>No tools found in this category.</div>
+  </section>
+</section>
+
+<section class="surface-section">
+  <div class="section-head">
+    <h2>Work your way</h2>
+    <p>Keep working from your desk, on the train, or with a whole team.</p>
+  </div>
+  <div class="feature-cards">
+    <a class="feature-card" href="/desktop">
+      <div class="feature-card__art art--desktop">{{ icon('desktop') }}</div>
+      <div><h3>Work offline with Desktop</h3><p>Batch edit and manage documents locally, with no internet and no limits.</p></div>
+    </a>
+    <a class="feature-card" href="/mobile">
+      <div class="feature-card__art art--mobile">{{ icon('mobile') }}</div>
+      <div><h3>On-the-go with Mobile</h3><p>Your favorite tools in your pocket. Keep your projects moving anywhere.</p></div>
+    </a>
+    <a class="feature-card" href="/business">
+      <div class="feature-card__art art--business">{{ icon('business') }}</div>
+      <div><h3>Built for business</h3><p>Automate document management and scale with flexible team plans.</p></div>
+    </a>
+  </div>
+</section>
+
+<section class="premium-banner">
+  <div class="premium-banner__content">
+    <h2>Get more with Premium</h2>
+    <ul class="checklist">
+      <li>Unlimited access to every tool and offline desktop editing</li>
+      <li>Advanced OCR, e-signatures and batch processing</li>
+      <li>Connect tools into reusable custom workflows</li>
+    </ul>
+    <a class="btn btn--premium" href="/user/premium">Get Premium</a>
+  </div>
+  <div class="premium-banner__art"><svg viewBox="0 0 200 160"><rect x="35" y="22" width="105" height="130" rx="8" fill="#fff" opacity=".9"/><rect x="55" y="40" width="105" height="130" rx="8" fill="#fff"/><rect x="72" y="62" width="68" height="7" rx="3.5" fill="#e5322d" opacity=".7"/><rect x="72" y="80" width="50" height="7" rx="3.5" fill="#d6d6df"/><rect x="72" y="98" width="62" height="7" rx="3.5" fill="#d6d6df"/><circle cx="135" cy="130" r="18" fill="#ffc233"/></svg></div>
+</section>
+
+<section class="trust-section">
+  <h2>The PDF software trusted by millions of users</h2>
+  <p>{{ site }} is your number one web app for working with PDFs. Enjoy all the tools you need to get things done efficiently, while keeping your data safe.</p>
+  <div class="trust-badges">
+    <span>{{ icon('shield') }} ISO27001 certified</span>
+    <span>{{ icon('lock') }} Secure HTTPS connection</span>
+    <span>{{ icon('doc') }} PDF Association member</span>
+  </div>
+</section>
+{% endblock %}
